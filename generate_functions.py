@@ -43,6 +43,8 @@ def generate_reports(input_file,
                      birads_scores = None):
     """
 
+
+
     :param input_file: Path to the file with mpdel reports (a single column in a xlsx file)
     :param n_reports:  Number of reports to generate
     :param output_file: Output file. If empty, will create a file based on timestamp and parameters
@@ -51,6 +53,8 @@ def generate_reports(input_file,
     :param rand_input: Randomly shuffle the model input reports
     :param output_format: Output format. Supported json, xlsx or txt
     :param compare_input: Compute tfidf score for each of the reports given in the context
+    :param birads_sort: Divide initial reports by BIRADS and include only specific score in the prompt
+    :param birads_scores:
     :return:
     """
 
