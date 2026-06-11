@@ -54,7 +54,8 @@ def generate_reports(input_file,
     :param output_format: Output format. Supported json, xlsx or txt
     :param compare_input: Compute tfidf score for each of the reports given in the context
     :param birads_sort: Divide initial reports by BIRADS and include only specific score in the prompt
-    :param birads_scores:
+    :param birads_scores: List of desired scores by default. If list is shorter than n_reports, it will be looped over.
+    By default, ["0", "1", "2", "2" ,"2", "3", "4", "4a", "4c", "5", "6"]
     :return:
     """
 
