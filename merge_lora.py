@@ -1,9 +1,9 @@
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
-base_model_name = "meta-llama/Llama-3.2-3B"  # or your exact HF model
-lora_path = "/home/yoda/PycharmProjects/ollama/llama-mammography"
-output_path = "./merged-llama3-mammo"
+base_model_name = "meta-llama/Llama-3.1-8B-Instruct"  # or your exact HF model
+lora_path = "/Users/admin/code/llama_rad/llama3.1-8B-mammography"
+output_path = "./merged-llama3.1-mammo"
 
 model = AutoModelForCausalLM.from_pretrained(
     base_model_name,

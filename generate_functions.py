@@ -39,9 +39,10 @@ def generate_reports(input_file,
                      rand_input = True,
                      output_format="text",
                      compare_input = False,
-                     birads_sort=False,
+                     birads_sort = False,
                      birads_scores = None):
     """
+
     :param input_file: Path to the file with mpdel reports (a single column in a xlsx file)
     :param n_reports:  Number of reports to generate
     :param output_file: Output file. If empty, will create a file based on timestamp and parameters
@@ -49,6 +50,7 @@ def generate_reports(input_file,
     :param batch_size: How many model reports to put in context
     :param rand_input: Randomly shuffle the model input reports
     :param output_format: Output format. Supported json, xlsx or txt
+    :param compare_input: Compute tfidf score for each of the reports given in the context
     :return:
     """
 
@@ -65,8 +67,9 @@ def generate_reports(input_file,
         reports_perm = reports
 
     instr = ("You are given a series of mammography reports in german. Taking into account "
-         "the given reports, generate a synthetic mammography report similar to the ones presented. "
-         "Include only the generated report in the answer\n")
+             "the given reports, generate a synthetic mammography report similar to the ones presented. "
+             "Only include the X-ray mammography description, not other modalities. "
+             "Include only the generated report in the answer\n")
     result = []
     input_report = None
     if compare_input:

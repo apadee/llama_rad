@@ -89,7 +89,7 @@ training_args = TrainingArguments(
     fp16=True,  # Use mixed precision training
     logging_steps=10,
     save_strategy="epoch",
-    optim="paged_adamw_8bit",  # Memory-efficient optimizer
+    optim="adamw_torch",  # Memory-efficient optimizer
 )
 
 trainer = SFTTrainer(
