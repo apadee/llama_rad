@@ -6,6 +6,26 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 import re
 
+def read_dataset(ind = 1):
+    reports = pd.DataFrame()
+    if ind == 1:
+        filepath = "/Users/admin/data_ap/Befunde_RIS_Keyword_Mammografie_GC erteilt_08032023 KN.xlsx"
+        file = pd.read_excel(filepath, usecols="A").dropna()
+        reports['text']= file['Befundtext (Mammografien)']
+
+    if ind == 2:
+        filepath = "/Users/admin/data_ap/Bonel set Mammographien Rö, US, MR.xlsx"
+        file = pd.read_excel(filepath, sheet_name="Rö Mammographie", usecols="B:C", header=None).dropna()
+        reports['text'] = file[[1, 2]].agg("\n".join, axis=1)
+        for col in reports.select_dtypes(include='object'):
+            reports[col] = (reports[col]
+                            .str.replace('_x000D_', ' ', regex=False)
+                            .str.replace('\xa0', ' ', regex=False)
+                            .str.replace(r'\s+', ' ', regex=True)
+                            .str.strip())
+    return reports
+
+
 def find_birads(text):
     return re.findall(r"BI-?RAD?S?\s*(\d?[abcVI]*)/?(\d?[abcVI]*)?", text, re.IGNORECASE)
 
@@ -31,7 +51,7 @@ def max_birads(scores):
     return inv_sc_dict[max([sc_dict[s] for s in scores])]
 
 
-def generate_reports(input_file,
+def generate_reports(reports,
                      n_reports = 5,
                      output_file=None,
                      model_name = "llama3",
@@ -45,7 +65,7 @@ def generate_reports(input_file,
 
 
 
-    :param input_file: Path to the file with mpdel reports (a single column in a xlsx file)
+    :param reports: pd.DataFrame with reports in column "text"
     :param n_reports:  Number of reports to generate
     :param output_file: Output file. If empty, will create a file based on timestamp and parameters
     :param model_name: ollama model to use
@@ -59,21 +79,20 @@ def generate_reports(input_file,
     :return:
     """
 
-    reports = pd.read_excel(input_file, usecols="A").dropna()
-    if rand_input:
-        reports = np.random.permutation(reports)
     if birads_sort:
-        reports['score'] = reports['Befundtext (Mammografien)'].apply(lambda x: find_birads(x))
+        reports['score'] = reports['text'].apply(lambda x: find_birads(x))
         reports['maxscore'] = reports['score'].apply(lambda x: max_birads(x))
         reports.sort_values(by='maxscore', ascending=False, inplace=True)
         if birads_scores is None:
             birads_scores = ["0", "1", "2", "2" ,"2", "3", "4", "4a", "4c", "5", "6"]
     else:
         reports_perm = reports
+    if rand_input:
+        reports = reports.sample(frac=1).reset_index(drop=True)
 
     instr = ("You are given a series of mammography reports in german. Taking into account "
              "the given reports, generate a synthetic mammography report similar to the ones presented. "
-             "Only include the X-ray mammography description, not other modalities. "
+             "The description should be of an X-ray mammography only. Do not include ultrasound or any other modalities  "
              "Include only the generated report in the answer\n")
     result = []
     input_report = None
@@ -84,7 +103,7 @@ def generate_reports(input_file,
         if not birads_sort:
             offset = i * batch_size
         if birads_sort:
-            in_reports = reports[reports.maxscore == birads_scores[i%len(birads_scores)]]['Befundtext (Mammografien)'].to_numpy().flatten()
+            in_reports = reports[reports.maxscore == birads_scores[i%len(birads_scores)]]['text'].to_numpy().flatten()
             reports_perm = np.random.permutation(in_reports)
 
         content = instr
@@ -106,7 +125,7 @@ def generate_reports(input_file,
         output_file = (datetime.now().strftime("%Y%m%d_%H%M%S") +
                 '_gen_real{}_epoch{}_{}'.format(batch_size, n_reports, model_name))
         if birads_sort:
-            output_file += "_biradssort.txt"
+            output_file += "_biradssort"
     if output_format == "json":
         with open(output_file + ".json", "w") as f:
             json.dump(result, f)
