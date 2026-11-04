@@ -6,7 +6,7 @@ import re
 from ollama import generate
 from datetime import datetime
 
-filepath = "/Users/admin/data/Befunde_RIS_Keyword_Mammografie_GC erteilt_08032023 KN.xlsx"
+filepath = "/Users/admin/data_ap/Befunde_RIS_Keyword_Mammografie_GC erteilt_08032023 KN.xlsx"
 reports = pd.read_excel(filepath, usecols="A").dropna()
 
 def find_birads(text):
